@@ -12,6 +12,7 @@ Recordings/
 # IDE and editor-generated files
 .vs/
 .idea/
+.vscode/
 *.csproj
 *.sln
 *.suo

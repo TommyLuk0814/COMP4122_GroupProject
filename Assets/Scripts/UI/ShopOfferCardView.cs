@@ -55,7 +55,7 @@ namespace COMP4122.UI
             purchaseRequested = onPurchaseRequested;
             titleText.text = offer.Title;
             descriptionText.text = offer.Description;
-            priceText.text = $"Price: {offer.Price}";
+            priceText.text = offer.Price.ToString();
             statusText.text = string.Empty;
             purchaseButton.interactable = true;
             purchaseButton.onClick.RemoveListener(HandlePurchaseClicked);

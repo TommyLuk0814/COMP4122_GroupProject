@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace COMP4122.UI.Contracts
 {
@@ -35,14 +36,25 @@ namespace COMP4122.UI.Contracts
         public string Title { get; }
         public string Description { get; }
         public int Price { get; }
+        public Sprite Icon { get; }
 
-        public ShopOfferViewData(string id, string title, string description, int price)
+        public ShopOfferViewData(string id, string title, string description, int price, Sprite icon)
         {
             Id = id;
             Title = title;
             Description = description;
             Price = price;
+            Icon = icon;
         }
+    }
+
+    /// <summary>
+    /// Stable IDs for the shop actions that are not regular offer cards.
+    /// </summary>
+    public static class ShopActionIds
+    {
+        public const string HealingPotion = "shop-action:healing-potion";
+        public const string Reroll = "shop-action:reroll";
     }
 
     /// <summary>
@@ -90,9 +102,10 @@ namespace COMP4122.UI.Contracts
     }
 
     /// <summary>
-    /// B publishes three offers per shop and two choices per evolution selection.
-    /// A purchase result is published once per request; close events follow accepted
-    /// shop skips/completion or a committed evolution choice.
+    /// B publishes four offers per shop and two choices per evolution selection.
+    /// A purchase result is published once per request. For a successful reroll, publish
+    /// the refreshed ShopOpened snapshot before its purchase result. Close events follow
+    /// accepted shop skips/completion or a committed evolution choice.
     /// </summary>
     public interface IRunFlowUiEvents
     {
@@ -105,7 +118,8 @@ namespace COMP4122.UI.Contracts
 
     /// <summary>
     /// UI forwards intent only. B owns purchase validation, currency changes,
-    /// shop progression, and evolution effects.
+    /// shop progression, and evolution effects. Healing and reroll use ShopActionIds
+    /// with RequestPurchase, just like offer cards use their stable offer IDs.
     /// </summary>
     public interface IRunFlowUiCommands
     {

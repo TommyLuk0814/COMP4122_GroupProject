@@ -92,6 +92,80 @@ namespace COMP4122.UI.Contracts
         }
     }
 
+    public enum MapRouteNodeType
+    {
+        Start,
+        NormalBattle,
+        EliteBattle,
+        Shop,
+        Event,
+        Boss
+    }
+
+    /// <summary>
+    /// Presentation-only route node. Position is normalized within the map area.
+    /// The flow owner decides which nodes can be selected and what selection does.
+    /// </summary>
+    public sealed class MapRouteNodeViewData
+    {
+        public string Id { get; }
+        public MapRouteNodeType Type { get; }
+        public string Title { get; }
+        public Vector2 Position { get; }
+        public bool IsAvailable { get; }
+        public bool IsCurrent { get; }
+        public bool IsVisited { get; }
+        public Sprite Icon { get; }
+
+        public MapRouteNodeViewData(
+            string id,
+            MapRouteNodeType type,
+            string title,
+            Vector2 position,
+            bool isAvailable,
+            bool isCurrent,
+            bool isVisited,
+            Sprite icon = null)
+        {
+            Id = id;
+            Type = type;
+            Title = title;
+            Position = position;
+            IsAvailable = isAvailable;
+            IsCurrent = isCurrent;
+            IsVisited = isVisited;
+            Icon = icon;
+        }
+    }
+
+    public sealed class MapRouteConnectionViewData
+    {
+        public string FromNodeId { get; }
+        public string ToNodeId { get; }
+        public bool IsVisited { get; }
+
+        public MapRouteConnectionViewData(string fromNodeId, string toNodeId, bool isVisited)
+        {
+            FromNodeId = fromNodeId;
+            ToNodeId = toNodeId;
+            IsVisited = isVisited;
+        }
+    }
+
+    public sealed class MapRouteSnapshot
+    {
+        public IReadOnlyList<MapRouteNodeViewData> Nodes { get; }
+        public IReadOnlyList<MapRouteConnectionViewData> Connections { get; }
+
+        public MapRouteSnapshot(
+            IReadOnlyList<MapRouteNodeViewData> nodes,
+            IReadOnlyList<MapRouteConnectionViewData> connections)
+        {
+            Nodes = nodes;
+            Connections = connections;
+        }
+    }
+
     /// <summary>
     /// A publishes complete snapshots, including one immediately after a HUD listener
     /// subscribes, so the view can render without reading or deriving game state.
@@ -116,6 +190,12 @@ namespace COMP4122.UI.Contracts
         event Action EvolutionClosed;
     }
 
+    public interface IRunMapUiEvents
+    {
+        event Action<MapRouteSnapshot> MapRouteOpened;
+        event Action MapRouteClosed;
+    }
+
     /// <summary>
     /// UI forwards intent only. B owns purchase validation, currency changes,
     /// shop progression, and evolution effects. Healing and reroll use ShopActionIds
@@ -126,5 +206,13 @@ namespace COMP4122.UI.Contracts
         void RequestPurchase(string offerId);
         void RequestShopSkip();
         void ChooseEvolution(string optionId);
+    }
+
+    /// <summary>
+    /// UI forwards a stable route-node ID; the flow owner validates and commits the choice.
+    /// </summary>
+    public interface IRunMapUiCommands
+    {
+        void SelectMapRouteNode(string nodeId);
     }
 }
